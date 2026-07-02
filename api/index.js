@@ -46,6 +46,34 @@ const connectDB = async () => {
   return cached.conn;
 };
 
+// Diagnostic route to check database connection status in production
+app.get('/api/db-status', async (req, res) => {
+  try {
+    const status = {
+      readyState: mongoose.connection.readyState,
+      state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState],
+      hasEnvUri: !!process.env.MONGODB_URI,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      // Run a database ping to verify connection is actually active and healthy
+      await mongoose.connection.db.admin().ping();
+      status.ping = 'success';
+    } else {
+      status.ping = 'skipped (not connected)';
+    }
+
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({
+      error: err.message,
+      stack: err.stack,
+      readyState: mongoose.connection.readyState,
+      state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState]
+    });
+  }
+});
+
 // Middleware to ensure database connection is established for every request
 app.use(async (req, res, next) => {
   try {
