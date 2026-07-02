@@ -1,5 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 import Note from '../models/Note.js';
 import Subject from '../models/Subject.js';
 import User from '../models/User.js';
@@ -151,7 +156,7 @@ export const deleteNote = async (req, res) => {
 
     // Delete file from disk if it exists
     const filename = path.basename(note.fileUrl);
-    const diskPath = path.join('./uploads', filename);
+    const diskPath = path.join(__dirname, '..', '..', 'uploads', filename);
     if (fs.existsSync(diskPath)) {
       fs.unlinkSync(diskPath);
     }
