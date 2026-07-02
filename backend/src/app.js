@@ -5,6 +5,7 @@ import xss from 'xss-clean';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import apiRouter from './routes/api.js';
+import connectDB from './config/db.js';
 
 import { fileURLToPath } from 'url';
 
@@ -60,6 +61,20 @@ const staticUploadsPath = isVercel
   ? '/tmp' 
   : path.join(__dirname, '..', 'uploads');
 app.use('/uploads', express.static(staticUploadsPath));
+
+// Middleware to ensure database connection is established for every API request
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error(`Database connection middleware error: ${error.message}`);
+    res.status(500).json({
+      message: 'Failed to connect to the database.',
+      error: error.message
+    });
+  }
+});
 
 // Main API Router mount
 app.use('/api', apiRouter);
