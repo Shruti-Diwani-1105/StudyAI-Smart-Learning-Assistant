@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { protect, admin, authorize } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
 
@@ -75,6 +76,33 @@ import {
 } from '../controllers/connectionController.js';
 
 const router = express.Router();
+
+// Diagnostic database status route
+router.get('/db-status', async (req, res) => {
+  try {
+    const status = {
+      readyState: mongoose.connection.readyState,
+      state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState],
+      hasEnvUri: !!process.env.MONGODB_URI,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.db.admin().ping();
+      status.ping = 'success';
+    } else {
+      status.ping = 'skipped (not connected)';
+    }
+
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({
+      error: err.message,
+      stack: err.stack,
+      readyState: mongoose.connection.readyState,
+      state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState]
+    });
+  }
+});
 
 // ==========================================
 // Authentication Routes
