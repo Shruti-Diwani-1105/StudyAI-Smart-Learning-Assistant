@@ -96,7 +96,7 @@ const renderFormattedText = (text) => {
     if (trimmed.startsWith('- ')) {
       return (
         <ul key={index} className="list-disc list-inside ml-4 my-1.5 space-y-1">
-          <li className="text-slate-700 dark:text-slate-350">
+          <li className="text-slate-700 dark:text-slate-300">
             {parseInlineFormatting(trimmed.slice(2))}
           </li>
         </ul>
@@ -106,7 +106,7 @@ const renderFormattedText = (text) => {
       return <div key={index} className="h-2" />;
     }
     return (
-      <p key={index} className="my-2 text-slate-700 dark:text-slate-350 leading-relaxed">
+      <p key={index} className="my-2 text-slate-700 dark:text-slate-300 leading-relaxed">
         {parseInlineFormatting(line)}
       </p>
     );

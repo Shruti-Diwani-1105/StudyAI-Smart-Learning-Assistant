@@ -284,7 +284,7 @@ const AIChat = () => {
                 <div
                   className={`p-4 rounded-3xl shadow-sm text-xs leading-relaxed ${
                     isAI
-                      ? 'bg-white dark:bg-darkCard text-slate-700 dark:text-slate-350 border border-slate-100 dark:border-darkBorder whitespace-pre-wrap'
+                      ? 'bg-white dark:bg-darkCard text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-darkBorder whitespace-pre-wrap'
                       : 'bg-primary-600 text-white'
                   }`}
                 >

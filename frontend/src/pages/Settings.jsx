@@ -82,7 +82,7 @@ const Settings = () => {
           <div className="p-5 bg-white dark:bg-darkCard border border-slate-100 dark:border-darkBorder rounded-3xl shadow-sm space-y-4">
             <h3 className="font-bold text-xs text-slate-800 dark:text-white uppercase tracking-wider">Appearance</h3>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-600 dark:text-slate-350">Dark Mode</span>
+              <span className="text-xs text-slate-600 dark:text-slate-300">Dark Mode</span>
               <button
                 onClick={toggleTheme}
                 className={`p-2 rounded-xl transition-all border ${
