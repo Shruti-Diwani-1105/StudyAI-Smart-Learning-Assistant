@@ -156,7 +156,10 @@ export const deleteNote = async (req, res) => {
 
     // Delete file from disk if it exists
     const filename = path.basename(note.fileUrl);
-    const diskPath = path.join(__dirname, '..', '..', 'uploads', filename);
+    const isVercel = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+    const diskPath = isVercel
+      ? path.join('/tmp', filename)
+      : path.join(__dirname, '..', '..', 'uploads', filename);
     if (fs.existsSync(diskPath)) {
       fs.unlinkSync(diskPath);
     }

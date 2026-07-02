@@ -54,8 +54,12 @@ app.use('/api/', limiter);
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
-// Serve file uploads statically
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// Serve file uploads statically (use /tmp on Vercel)
+const isVercel = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+const staticUploadsPath = isVercel 
+  ? '/tmp' 
+  : path.join(__dirname, '..', 'uploads');
+app.use('/uploads', express.static(staticUploadsPath));
 
 // Main API Router mount
 app.use('/api', apiRouter);
