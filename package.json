@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "description": "StudyAI - Smart Learning Assistant Workspace",
+  "engines": {
+    "node": "22.x"
+  },
   "workspaces": [
     "frontend",
     "backend"
