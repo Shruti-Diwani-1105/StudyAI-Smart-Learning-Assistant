@@ -133,7 +133,7 @@ export const AuthProvider = ({ children }) => {
 
       if (data.requireVerification) {
         setLoading(false);
-        return { success: true, requireVerification: true, email: data.email };
+        return { success: true, requireVerification: true, email: data.email, otp: data.otp };
       }
 
       setUser(data);
@@ -211,8 +211,8 @@ export const AuthProvider = ({ children }) => {
    */
   const forgotPassword = async (email) => {
     try {
-      await API.post('/auth/forgot-password', { email });
-      return { success: true };
+      const { data } = await API.post('/auth/forgot-password', { email });
+      return { success: true, otp: data.otp };
     } catch (error) {
       return {
         success: false,

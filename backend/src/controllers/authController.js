@@ -138,6 +138,12 @@ export const loginUser = async (req, res) => {
       const otp = user.getResetOTP();
       await user.save();
 
+      if (process.env.NODE_ENV === 'development') {
+        console.log('\n=========================================');
+        console.log(`[DEVELOPMENT] LOGIN OTP FOR ${user.email}: ${otp}`);
+        console.log('=========================================\n');
+      }
+
       const message = `Your login verification code is: ${otp}. This code is valid for 10 minutes.`;
       const html = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
@@ -168,9 +174,22 @@ export const loginUser = async (req, res) => {
           success: true,
           requireVerification: true,
           email: user.email,
+          ...(process.env.NODE_ENV === 'development' && { otp }),
         });
       } catch (err) {
-        console.error(err);
+        console.error('Email sending failed:', err);
+
+        if (process.env.NODE_ENV === 'development') {
+          console.log('[DEVELOPMENT] Email sending failed, falling back to console verification.');
+          return res.status(200).json({
+            success: true,
+            requireVerification: true,
+            email: user.email,
+            otp,
+            warning: 'Email could not be sent. Fell back to console OTP verification.'
+          });
+        }
+
         user.resetOTP = undefined;
         user.resetOTPExpire = undefined;
         await user.save({ validateBeforeSave: false });
@@ -285,6 +304,12 @@ export const forgotPassword = async (req, res) => {
 
     await user.save({ validateBeforeSave: false });
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('\n=========================================');
+      console.log(`[DEVELOPMENT] PASSWORD RESET OTP FOR ${user.email}: ${otp}`);
+      console.log('=========================================\n');
+    }
+
     const message = `Your password reset verification code is: ${otp}. This code is valid for 10 minutes.`;
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
@@ -316,9 +341,22 @@ export const forgotPassword = async (req, res) => {
         success: true,
         message: 'OTP sent to email successfully',
         previewUrl: emailOptions.previewUrl,
+        ...(process.env.NODE_ENV === 'development' && { otp }),
       });
     } catch (err) {
-      console.error(err);
+      console.error('Email sending failed:', err);
+
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[DEVELOPMENT] Email sending failed, falling back to console verification.');
+        return res.status(200).json({
+          success: true,
+          message: 'OTP verification code generated (Fell back to console OTP verification)',
+          email: user.email,
+          otp,
+          warning: 'Email could not be sent. Fell back to console OTP verification.'
+        });
+      }
+
       user.resetOTP = undefined;
       user.resetOTPExpire = undefined;
       await user.save({ validateBeforeSave: false });

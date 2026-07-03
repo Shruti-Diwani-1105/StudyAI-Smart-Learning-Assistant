@@ -72,6 +72,9 @@ const Login = () => {
         setError(res.message);
       } else if (res.requireVerification) {
         setStep('verify-otp');
+        if (res.otp) {
+          setOtp(res.otp);
+        }
       } else {
         navigate('/');
       }
@@ -213,6 +216,11 @@ const Login = () => {
                     placeholder="000000"
                     required
                   />
+                  {import.meta.env.DEV && (
+                    <div className="mt-2 text-[11px] text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20 px-3 py-2 rounded-lg border border-indigo-100/50 dark:border-indigo-900/30">
+                      <strong>Development Mode:</strong> OTP code has been auto-filled. You can also view it in the backend terminal console.
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-3">
