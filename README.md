@@ -1,130 +1,192 @@
-# StudyAI – Smart Learning Assistant
+<div align="center">
 
-StudyAI is a complete, production-ready full-stack AI-powered learning and study platform. Built using React.js (Vite), Node.js, Express.js, MongoDB, Tailwind CSS, and Google Gemini API, it features structured AI summarizations, dynamic revision planners, practice assessments, visual progress trackers, and conversational AI tutoring.
+# StudyAI — Smart Learning Assistant
+
+**An AI-powered full-stack learning platform for smarter note-taking, instant summaries, adaptive quizzes, flashcards, and conversational tutoring.**
+
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+
+</div>
 
 ---
 
-## Folder Structure
+## Table of Contents
 
-```
-StudyAI – Smart Learning Assistant/
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Deployment](#deployment)
+
+---
+
+## Overview
+
+**StudyAI** transforms study materials (PDFs, Word documents, and text notes) into structured summaries, practice quizzes, flashcards, and interactive AI tutoring sessions. It supports **Student**, **Teacher**, and **Admin** roles, real-time progress tracking with XP/streaks/badges, voice-assisted study, dark mode, and secure authentication via **Email + OTP** and **Continue with Google**.
+
+---
+
+## Key Features
+
+### AI-Powered Study Tools
+- **Smart Notes & Document Parsing** — Upload PDF, DOCX, and office documents (`pdf-parse`, `mammoth`, `officeparser`) organized by subject with bookmarking.
+- **AI Summaries** — Generate structured, exam-ready summaries from uploaded notes with PDF export (`jsPDF`).
+- **Interactive Quizzes** — Auto-generate topic quizzes, submit answers for instant scoring, and celebrate milestones (`canvas-confetti`).
+- **Flashcards** — Generate and review active-recall flashcards with *Learned* and *Favorite* tracking.
+- **Conversational AI Tutor & Voice** — Ask questions in context (`AIChat`) with speech recognition and synthesis (`useVoice`).
+
+### Progress, Gamification & Collaboration
+- **Progress Dashboard & Analytics** — Visualize study activity and quiz performance with `Chart.js`.
+- **XP, Streaks & Badges** — Earn XP, maintain daily study streaks, unlock badges, and climb the leaderboard.
+- **Revision Planner** — Build structured revision schedules tailored to your subjects.
+- **Student–Teacher Connections** — Students can discover teachers and send connection requests; teachers can manage requests and view student progress.
+
+### Authentication & Security
+- **Email + OTP Verification** — 6-digit OTP codes sent via Nodemailer (Gmail SMTP) for login verification and password reset.
+- **Continue with Google** — One-click Google OAuth 2.0 sign-in and account creation.
+- **Role-Based Access Control** — Dedicated views and API guards for `student`, `teacher`, and `admin` roles.
+- **API Hardening** — `helmet`, `express-rate-limit`, `xss-clean`, `bcryptjs` password hashing, and JWT authentication.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, Vite, React Router, Tailwind CSS, Axios, Chart.js, KaTeX, jsPDF, Lucide Icons, Canvas Confetti |
+| **Backend** | Node.js, Express.js, Mongoose (MongoDB), JWT, bcryptjs, Multer, Nodemailer |
+| **AI & Parsing** | Google Gemini API (`@google/generative-ai`), `pdf-parse`, `mammoth`, `officeparser` |
+| **Auth & Security** | Google Identity Services (OAuth 2.0), Gmail SMTP OTP, Helmet, Rate Limiting, XSS Clean |
+
+---
+
+## Project Structure
+
+```text
+StudyAI-Smart-Learning-Assistant/
+├── api/                        # Serverless entry point (Vercel)
 ├── backend/
 │   ├── src/
-│   │   ├── config/             # DB & API Configurations
-│   │   ├── controllers/        # Express Route Controllers
-│   │   ├── middleware/         # Auth, Upload, Rate Limiter
-│   │   ├── models/             # Mongoose schemas
-│   │   ├── routes/             # Unified API router
-│   │   ├── services/           # AI & Parsing Services
-│   │   └── utils/              # Seeders
-│   ├── uploads/                # Local Multer file storage
-│   ├── .env
+│   │   ├── config/             # MongoDB connection (db.js)
+│   │   ├── controllers/        # Auth, Notes, Quizzes, Flashcards, AI Chat, Admin
+│   │   ├── middleware/         # JWT auth, role guards, Multer upload
+│   │   ├── models/             # Mongoose schemas (User, Subject, Note, Quiz, etc.)
+│   │   ├── routes/             # Unified API router (/api)
+│   │   ├── services/           # AI generation & document parsing services
+│   │   └── utils/              # Email sender (sendEmail.js) & database seeder
+│   ├── uploads/                # Local uploaded files
+│   ├── .env.example
 │   └── package.json
-└── frontend/
-    ├── src/
-    │   ├── components/         # Shared Navbars, Sidebars
-    │   ├── context/            # Auth, Theme, Language translations
-    │   ├── hooks/              # useVoice (Speech recognition/synthesis)
-    │   ├── pages/              # Views (Dashboard, Notes, Flashcards, etc.)
-    │   └── services/           # Axios instance configurations
-    ├── .env
-    └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/         # Navbar, Sidebar, UI components
+│   │   ├── context/            # AuthContext, ThemeContext, LanguageContext
+│   │   ├── hooks/              # useVoice (speech-to-text & text-to-speech)
+│   │   ├── pages/              # Dashboard, Notes, Summaries, Quizzes, Flashcards, etc.
+│   │   └── services/           # Axios API client
+│   ├── .env.example
+│   └── package.json
+├── vercel.json                 # Vercel routing configuration
+└── package.json                # Root workspace scripts
 ```
 
 ---
 
-## Tech Stack & Core Libraries
-
-- **Frontend:** React.js (Vite), React Router v6, Axios, Context API, Tailwind CSS, Chart.js, jsPDF (PDF exporter), Canvas Confetti (celebration animations).
-- **Backend:** Node.js, Express.js, MongoDB (Mongoose ODM), JWT, bcryptjs, Multer (multipart forms), pdf-parse, mammoth (Word parser), Google Gemini AI API (`@google/generative-ai`).
-- **Security:** Helmet headers protection, rate limiting, XSS injection prevention, safe file uploading parameters.
-
----
-
-## Local Setup Instructions
+## Getting Started
 
 ### Prerequisites
-- Node.js installed (v18+ recommended)
-- MongoDB running locally (default: `mongodb://localhost:27017/studyai`)
+- **Node.js** v18+ (v22.x recommended)
+- **MongoDB** (MongoDB Atlas or local MongoDB instance)
+- **Google Gemini API Key** *(optional — falls back to realistic mock responses if omitted)*
 
-### 1. Database Seeding
-Navigate to the `backend` folder and run the seed script to import default user profiles (Student, Teacher, Admin) and default subjects:
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com/Shruti-Diwani-1105/StudyAI-Smart-Learning-Assistant.git
+cd StudyAI-Smart-Learning-Assistant
+npm run install:all
+```
+
+### 2. Configure Environment Variables
+Create `backend/.env` and `frontend/.env` using the templates in [Environment Variables](#environment-variables) (or copy from `.env.example`).
+
+### 3. Seed Sample Data *(Optional)*
+Populate default Student, Teacher, and Admin accounts and starter subjects:
 ```bash
 cd backend
 npm run data:import
 ```
-**Default Credentials Seeded:**
-- **Student Profile:** `student@studyai.com` / `student123`
-- **Teacher Profile:** `teacher@studyai.com` / `teacher123`
-- **Admin Profile:** `admin@studyai.com` / `admin123`
 
-### 2. Running Backend Server
-Ensure `.env` values are configured correctly (see Environment Configuration below). Run:
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Student** | `student@studyai.com` | `student123` |
+| **Teacher** | `teacher@studyai.com` | `teacher123` |
+| **Admin** | `admin@studyai.com` | `admin123` |
+
+### 4. Run the Application
+From the **root** directory, start both backend (`http://localhost:5001`) and frontend (`http://localhost:5173`) concurrently:
 ```bash
 npm run dev
 ```
-The server will run on `http://localhost:5001`.
 
-### 3. Running Frontend Client
-Open a separate terminal window, navigate to the `frontend` folder, and run:
+Or run them separately:
 ```bash
-cd frontend
-npm run dev
+# Terminal 1 — Backend
+npm run dev:backend
+
+# Terminal 2 — Frontend
+npm run dev:frontend
 ```
-Vite will start the client, typically on `http://localhost:5173`.
 
 ---
 
-## Environment Variables Configuration
+## Environment Variables
 
-### Backend `.env`
-Create a `.env` file inside `backend/` with the following variables:
+### Backend (`backend/.env`)
 ```env
 PORT=5001
-MONGODB_URI=mongodb://localhost:27017/studyai
-JWT_SECRET=supersecretjwtkeyforstudyaiplatform2026
-GEMINI_API_KEY=your_gemini_api_key_here
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/studyai?retryWrites=true&w=majority
+JWT_SECRET=your_jwt_secret_key
+GEMINI_API_KEY=your_gemini_api_key
+OPENAI_API_KEY=your_openai_api_key_optional
 NODE_ENV=development
-```
-*Note: If no GEMINI_API_KEY is supplied, the platform falls back to a mock response generator that returns realistic study summaries, quiz questions, and flashcards so the platform is immediately interactive.*
 
-### Frontend `.env`
-Create a `.env` file inside `frontend/` with:
+# Gmail SMTP for OTP & Password Reset Emails
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_EMAIL=your_gmail@gmail.com
+SMTP_PASSWORD=your_16_char_app_password
+SMTP_SECURE=false
+FROM_NAME=StudyAI
+FROM_EMAIL=your_gmail@gmail.com
+```
+
+### Frontend (`frontend/.env`)
 ```env
 VITE_API_URL=http://localhost:5001/api
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
 ```
 
 ---
 
-## Production Deployment Guide
+## Deployment
 
-### Database (MongoDB Atlas)
-1. Register on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
-2. Create a Shared cluster (free tier).
-3. Under Database Access, create a database user and record the password.
-4. Under Network Access, allow access from anywhere (`0.0.0.0/0` - required for Render endpoints).
-5. Retrieve your connection string under cluster connection options, replacing `<password>` with your database user's password.
-
-### Backend Hosting (Render)
-1. Register on [Render.com](https://render.com).
-2. Create a new **Web Service** and link your GitHub repository.
-3. Set the following settings:
-   - **Environment:** `Node`
-   - **Build Command:** `cd backend && npm install`
-   - **Start Command:** `cd backend && npm start`
-4. Under **Environment Variables**, add the values from your backend `.env` file:
-   - `MONGODB_URI` (pointing to MongoDB Atlas connection string)
-   - `JWT_SECRET` (production-grade random secret)
-   - `GEMINI_API_KEY` (valid Google Gemini API key)
-   - `NODE_ENV` (`production`)
-   - `PORT` (`5001` or let Render set it)
-
-### Frontend Hosting (Vercel)
-1. Register on [Vercel](https://vercel.com).
-2. Click **Add New** -> **Project** and import your Git repository.
-3. Configure the following project settings:
-   - **Framework Preset:** `Vite`
-   - **Root Directory:** `frontend`
-4. Under **Environment Variables**, configure:
-   - `VITE_API_URL` (set to your Render backend web service URL, ending with `/api`, e.g., `https://studyai-api.onrender.com/api`)
-5. Click **Deploy**. Vercel will build and serve your frontend client on a secure HTTPS link.
+1. **Database (MongoDB Atlas)**
+   - Create a cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+   - Under **Network Access**, allow `0.0.0.0/0` so your hosted backend can connect.
+2. **Backend (Render)**
+   - Create a **Web Service** on [Render](https://render.com/) with **Root Directory** set to `backend`.
+   - **Build Command:** `npm install` | **Start Command:** `npm run start:backend`
+   - Add all keys from `backend/.env` under **Environment Variables** (with `NODE_ENV=production`).
+3. **Frontend (Vercel)**
+   - Import the repo on [Vercel](https://vercel.com/) with **Root Directory** set to `frontend` and **Framework Preset** set to `Vite`.
+   - Add `VITE_API_URL` (pointing to your Render URL + `/api`) and `VITE_GOOGLE_CLIENT_ID`.
+4. **Google OAuth Production Origins**
+   - Add your live Vercel URL under **Authorized JavaScript origins** in [Google Cloud Console](https://console.cloud.google.com/auth/clients).
