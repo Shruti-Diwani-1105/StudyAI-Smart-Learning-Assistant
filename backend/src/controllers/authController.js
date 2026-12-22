@@ -3,6 +3,8 @@ import User from '../models/User.js';
 import crypto from 'crypto';
 import sendEmail from '../utils/sendEmail.js';
 
+const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: '30d',
@@ -17,8 +19,9 @@ const generateToken = (id) => {
 export const registerUser = async (req, res) => {
   try {
     const { name, username, email, password, role } = req.body;
+    const normalizedEmail = normalizeEmail(email);
 
-    const emailExists = await User.findOne({ email });
+    const emailExists = await User.findOne({ email: normalizedEmail });
     if (emailExists) {
       return res.status(400).json({ message: 'This email is already registered. Please go to the login section.' });
     }
@@ -75,8 +78,9 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = normalizeEmail(email);
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
     if (user && (await user.matchPassword(password))) {
       // Check if it is a default user
       const isDefaultUser = 
@@ -292,8 +296,9 @@ export const updateUserProfile = async (req, res) => {
 export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
+    const normalizedEmail = normalizeEmail(email);
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(404).json({ message: 'There is no user with that email' });
@@ -377,10 +382,12 @@ export const forgotPassword = async (req, res) => {
 export const verifyOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+    const trimmedOtp = String(otp || '').trim();
 
     const user = await User.findOne({
-      email,
-      resetOTP: otp,
+      email: normalizedEmail,
+      resetOTP: trimmedOtp,
       resetOTPExpire: { $gt: Date.now() },
     });
 
@@ -406,10 +413,12 @@ export const verifyOTP = async (req, res) => {
 export const resetPassword = async (req, res) => {
   try {
     const { email, otp, password } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+    const trimmedOtp = String(otp || '').trim();
 
     const user = await User.findOne({
-      email,
-      resetOTP: otp,
+      email: normalizedEmail,
+      resetOTP: trimmedOtp,
       resetOTPExpire: { $gt: Date.now() },
     });
 
@@ -443,10 +452,12 @@ export const resetPassword = async (req, res) => {
 export const verifyLoginOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+    const trimmedOtp = String(otp || '').trim();
 
     const user = await User.findOne({
-      email,
-      resetOTP: otp,
+      email: normalizedEmail,
+      resetOTP: trimmedOtp,
       resetOTPExpire: { $gt: Date.now() },
     });
 
