@@ -23,7 +23,6 @@
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
 - [Deployment](#deployment)
 
 ---
@@ -115,7 +114,7 @@ npm run install:all
 ```
 
 ### 2. Configure Environment Variables
-Create `backend/.env` and `frontend/.env` using the templates in [Environment Variables](#environment-variables) (or copy from `.env.example`).
+Create `backend/.env` and `frontend/.env` using the provided `.env.example` templates in each directory.
 
 ### 3. Seed Sample Data *(Optional)*
 Populate default Student, Teacher, and Admin accounts and starter subjects:
@@ -143,35 +142,6 @@ npm run dev:backend
 
 # Terminal 2 — Frontend
 npm run dev:frontend
-```
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-```env
-PORT=5001
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/studyai?retryWrites=true&w=majority
-JWT_SECRET=your_jwt_secret_key
-GEMINI_API_KEY=your_gemini_api_key
-OPENAI_API_KEY=your_openai_api_key_optional
-NODE_ENV=development
-
-# Gmail SMTP for OTP & Password Reset Emails
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_EMAIL=your_gmail@gmail.com
-SMTP_PASSWORD=your_16_char_app_password
-SMTP_SECURE=false
-FROM_NAME=StudyAI
-FROM_EMAIL=your_gmail@gmail.com
-```
-
-### Frontend (`frontend/.env`)
-```env
-VITE_API_URL=http://localhost:5001/api
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
 ```
 
 ---
