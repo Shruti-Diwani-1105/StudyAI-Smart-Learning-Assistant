@@ -46,12 +46,82 @@ const getTransporter = async () => {
   });
 };
 
+const sendViaHttpApi = async ({ provider, url, headers, payload }) => {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`${provider} API error (${response.status}): ${errorBody}`);
+  }
+
+  return response.json().catch(() => ({}));
+};
+
 const sendEmail = async (options) => {
-  const transporter = await getTransporter();
+  const fromName = process.env.FROM_NAME?.trim() || 'StudyAI';
   const fromEmail = process.env.FROM_EMAIL?.trim() || process.env.SMTP_EMAIL?.trim() || 'noreply@studyai.com';
 
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+  if (brevoApiKey) {
+    try {
+      const data = await sendViaHttpApi({
+        provider: 'Brevo',
+        url: 'https://api.brevo.com/v3/smtp/email',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+          'api-key': brevoApiKey,
+        },
+        payload: {
+          sender: { name: fromName, email: fromEmail },
+          to: [{ email: options.email }],
+          subject: options.subject,
+          textContent: options.message,
+          htmlContent: options.html,
+        },
+      });
+      console.log('Email sent via Brevo: %s -> %s', data.messageId || 'ok', options.email);
+      return data;
+    } catch (err) {
+      console.error('Brevo send failed:', err.message);
+      throw err;
+    }
+  }
+
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  if (resendApiKey) {
+    try {
+      const data = await sendViaHttpApi({
+        provider: 'Resend',
+        url: 'https://api.resend.com/emails',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        payload: {
+          from: `${fromName} <${fromEmail}>`,
+          to: [options.email],
+          subject: options.subject,
+          text: options.message,
+          html: options.html,
+        },
+      });
+      console.log('Email sent via Resend: %s -> %s', data.id || 'ok', options.email);
+      return data;
+    } catch (err) {
+      console.error('Resend send failed:', err.message);
+      throw err;
+    }
+  }
+
+  const transporter = await getTransporter();
+
   const message = {
-    from: `${process.env.FROM_NAME || 'StudyAI'} <${fromEmail}>`,
+    from: `${fromName} <${fromEmail}>`,
     to: options.email,
     subject: options.subject,
     text: options.message,
