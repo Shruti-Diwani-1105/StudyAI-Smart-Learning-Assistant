@@ -21,9 +21,9 @@ const getTransporter = async () => {
         port,
         secure,
         pool: true,
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
+        connectionTimeout: 25000,
+        greetingTimeout: 25000,
+        socketTimeout: 30000,
         auth: { user, pass },
       });
       cachedConfigKey = configKey;
