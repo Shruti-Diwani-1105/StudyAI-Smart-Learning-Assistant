@@ -140,7 +140,7 @@ export const loginUser = async (req, res) => {
 
       // Generate OTP code
       const otp = user.getResetOTP();
-      await user.save();
+      await user.save({ validateBeforeSave: false });
 
       if (process.env.NODE_ENV === 'development') {
         console.log('\n=========================================');
@@ -388,7 +388,7 @@ export const verifyOTP = async (req, res) => {
     const user = await User.findOne({
       email: normalizedEmail,
       resetOTP: trimmedOtp,
-      resetOTPExpire: { $gt: Date.now() },
+      resetOTPExpire: { $gt: new Date() },
     });
 
     if (!user) {
@@ -419,7 +419,7 @@ export const resetPassword = async (req, res) => {
     const user = await User.findOne({
       email: normalizedEmail,
       resetOTP: trimmedOtp,
-      resetOTPExpire: { $gt: Date.now() },
+      resetOTPExpire: { $gt: new Date() },
     });
 
     if (!user) {
@@ -458,7 +458,7 @@ export const verifyLoginOTP = async (req, res) => {
     const user = await User.findOne({
       email: normalizedEmail,
       resetOTP: trimmedOtp,
-      resetOTPExpire: { $gt: Date.now() },
+      resetOTPExpire: { $gt: new Date() },
     });
 
     if (!user) {

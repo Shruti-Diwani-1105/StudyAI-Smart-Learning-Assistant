@@ -72,9 +72,7 @@ const Login = () => {
         setError(res.message);
       } else if (res.requireVerification) {
         setStep('verify-otp');
-        if (res.otp) {
-          setOtp(res.otp);
-        }
+        setOtp(res.otp || '');
       } else {
         navigate('/');
       }
@@ -201,14 +199,18 @@ const Login = () => {
                 </div>
               )}
 
-              <form onSubmit={handleVerifyOtp} className="space-y-5" autoComplete="off">
+              <form key="verify-otp-form" onSubmit={handleVerifyOtp} className="space-y-5" autoComplete="off">
                 {/* OTP Field */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                     6-Digit Verification Code (OTP)
                   </label>
                   <input
+                    key="otp-input"
                     type="text"
+                    name="otp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     maxLength="6"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
